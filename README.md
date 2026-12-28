@@ -2,7 +2,9 @@
 
 Treine falar com outras pessoas: rodas de conversa, apresentações, seminários, debates e conversas a dois, por voz, em português, inglês ou espanhol. Participantes de IA reagem ao que você diz e, no fim, você recebe uma nota com trechos da sua fala.
 
-<!-- link do site -->
+**Usar:** https://plateia.onrender.com
+
+O site fica em um plano gratuito e dorme quando ninguém usa. No primeiro acesso, pode levar cerca de 1 minuto para abrir.
 
 [![Demonstração da Plateia: roda de conversa por voz, nota e seminário com slides](docs/demo.gif)](docs/demo.mp4)
 
@@ -55,35 +57,20 @@ microfone → transcrição (Gemini) → turno dos participantes (Gemini) → vo
 | `src/` | Interface em React |
 | `servidor.py` | Serve o site e a API, no computador e no Render |
 
-## Rodar no computador
-
-Precisa de Python 3.10+ e Node 22+.
-
-```bash
-npm install && npm run build
-python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt
-cp .env.example .env        # coloque a sua GEMINI_API_KEY
-.venv/bin/python servidor.py 8020
-```
-
-Para a voz neural, baixe para a pasta `voz/` os arquivos `kokoro-v1.0.onnx` e `voices-v1.0.bin` [desta página](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0) (cerca de 355 MB). Sem eles, a leitura usa a voz do navegador.
-
-Testes: `python -m pytest`.
-
 ## Publicar no Render
 
 1. Crie um banco Postgres gratuito no [Neon](https://neon.tech) e copie o endereço de conexão (*connection string*).
 2. No Render, crie um **Blueprint** apontando para este repositório e preencha `GEMINI_API_KEY` e `DATABASE_URL`. As tabelas são criadas sozinhas. Sem `DATABASE_URL`, o site funciona, mas sem contas.
 
-O modelo de voz não cabe na memória do plano gratuito, então o servidor pede o áudio à função do [PointRead](https://github.com/samarapalomalr/pointread) na Vercel (`VOZ_URL`). Se ela falhar, entra a voz do navegador. No computador, as contas ficam em `dados/plateia.db`.
+O modelo de voz não cabe na memória do plano gratuito, então o servidor pede o áudio à função do [PointRead](https://github.com/samarapalomalr/pointread) na Vercel (`VOZ_URL`). Se ela falhar, entra a voz do navegador.
 
 A pasta `api/` também roda como funções da Vercel, onde a voz é gerada no próprio projeto.
 
 ## Limites e privacidade
 
 - Sua fala vai para o Google Gemini. No plano gratuito, o Google pode usar o conteúdo para melhorar produtos.
-- Ao compartilhar a tela, as imagens dos slides também vão para o Gemini. Elas não são gravadas no servidor nem no histórico, que guarda só a descrição.
-- Com conta, o texto da conversa e a nota ficam no banco do site até a pessoa apagar. Prefira compartilhar só a janela da apresentação.
+- Ao compartilhar a tela, as imagens dos slides também vão para o Gemini. Elas não são gravadas no servidor nem no histórico, que guarda só a descrição. Prefira compartilhar só a janela da apresentação.
+- Com conta, o texto da conversa e a nota ficam no banco do site até a pessoa apagar.
 - É um treino: a nota pode errar e não serve para avaliar pessoas em seleção ou em sala de aula.
 - A conta de hesitações depende da transcrição e pode deixar passar algumas.
 
