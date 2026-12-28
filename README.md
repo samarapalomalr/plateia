@@ -55,16 +55,16 @@ microfone → transcrição (Gemini) → turno dos participantes (Gemini) → vo
 | `nucleo/` | Cenas e elenco, turnos e nota, medidas da fala, cliente do Gemini, contas e banco |
 | `api/` | API: `ia.py` (turno, nota, transcrição, leitura dos slides), `voz.py` e `conta.py` |
 | `src/` | Interface em React |
-| `servidor.py` | Serve o site e a API, no computador e no Render |
+| `servidor.py` | Serve o site e a API, no computador e no Render; na Vercel, a pasta `api/` roda direto |
 
-## Publicar no Render
+## Publicar na Vercel
 
-1. Crie um banco Postgres gratuito no [Neon](https://neon.tech) e copie o endereço de conexão (*connection string*).
-2. No Render, crie um **Blueprint** apontando para este repositório e preencha `GEMINI_API_KEY` e `DATABASE_URL`. As tabelas são criadas sozinhas. Sem `DATABASE_URL`, o site funciona, mas sem contas.
+1. Crie um banco Postgres gratuito no [Neon](https://neon.tech) e copie o endereço de conexão.
+2. Importe este repositório na Vercel e defina `GEMINI_API_KEY` e `DATABASE_URL`. As tabelas são criadas sozinhas. Sem `DATABASE_URL`, o site funciona, mas sem contas.
 
-O modelo de voz não cabe na memória do plano gratuito, então o servidor pede o áudio à função do [PointRead](https://github.com/samarapalomalr/pointread) na Vercel (`VOZ_URL`). Se ela falhar, entra a voz do navegador.
+O modelo de voz é grande demais para as funções do site, então o áudio vem da função do [PointRead](https://github.com/samarapalomalr/pointread) (`VOZ_URL`). Se ela falhar, entra a voz do navegador.
 
-A pasta `api/` também roda como funções da Vercel, onde a voz é gerada no próprio projeto.
+O `Dockerfile` e o `render.yaml` também publicam no Render, mas lá o plano gratuito dorme depois de 15 minutos sem visitas e leva cerca de 1 minuto para acordar.
 
 ## Limites e privacidade
 

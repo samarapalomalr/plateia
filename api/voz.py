@@ -1,6 +1,6 @@
 """Voz neural dos participantes (Kokoro), em português, inglês e espanhol.
 
-Com VOZ_URL, o áudio vem de outra função igual a esta: no Render gratuito, o modelo não cabe na memória.
+Na nuvem, o áudio vem de outra função igual a esta (VOZ_URL), porque o modelo não cabe aqui.
 
 GET  /api/voz               carrega o modelo e diz onde ele está rodando
 POST /api/voz {"voz", "t"}  devolve o trecho em WAV
@@ -33,7 +33,8 @@ PASTAS = [RAIZ / "voz", RAIZ.parent / "sabatina" / "backend" / "voz"]
 VOZES = {v for grupo in ELENCO.values() for _, v in grupo}
 LINGUA = {"p": "pt-br", "e": "es", "a": "en-us", "b": "en-gb"}
 MAX_TEXTO = 700
-REMOTA = os.getenv("VOZ_URL", "").strip()
+# O modelo não cabe nas funções nem no plano gratuito: na nuvem, a voz vem do PointRead.
+REMOTA = os.getenv("VOZ_URL", "https://pointread.vercel.app/api/voz" if NUVEM else "").strip()
 
 # Lidos com fonemas do inglês. Sem isto, a voz diria "pipelíni".
 INGLES = """self-attention attention overfitting underfitting random forest gradient boosting boosting bagging fine-tuning

@@ -1,2 +1,1 @@
-kokoro-onnx>=0.7,<0.8
-psycopg[binary]>=3.2,<4   # só é usado com DATABASE_URL (Neon, na Vercel)
+psycopg[binary]>=3.2,<4   # só é usado com DATABASE_URL (Neon). A voz no próprio computador pede requirements-voz.txt

@@ -1,0 +1,2 @@
+# Só para gerar a voz no próprio computador. Na nuvem, ela vem do PointRead.
+kokoro-onnx>=0.7,<0.8
