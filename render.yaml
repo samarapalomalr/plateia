@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: plateia
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/ia
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: VOZ_URL
+        value: https://pointread.vercel.app/api/voz
+      - key: VISITANTES
+        value: "1"

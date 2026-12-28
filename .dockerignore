@@ -1,0 +1,8 @@
+node_modules
+dist
+dados
+voz
+.git
+**/.env
+**/__pycache__
+**/.pytest_cache
