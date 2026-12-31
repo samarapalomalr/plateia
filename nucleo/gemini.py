@@ -15,8 +15,10 @@ class IAIndisponivel(Exception):
     pass
 
 
-def _post(url: str, corpo: dict, chave: str, espera: int = 55) -> tuple[int, bytes]:
-    req = urllib.request.Request(url, data=json.dumps(corpo).encode(), headers={"Content-Type": "application/json", "x-goog-api-key": chave})
+def _post(url: str, corpo: dict, chave: str) -> tuple[int, bytes]:
+    dados = json.dumps(corpo).encode()
+    espera = 100 if len(dados) > 1_500_000 else 55  # uma defesa de 20 minutos demora mais para transcrever
+    req = urllib.request.Request(url, data=dados, headers={"Content-Type": "application/json", "x-goog-api-key": chave})
     try:
         with urllib.request.urlopen(req, timeout=espera) as r:
             return r.status, r.read()

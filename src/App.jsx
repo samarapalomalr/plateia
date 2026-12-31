@@ -35,7 +35,7 @@ export default function App() {
     setConta(k); setVisita(false);
   };
   const terminar = async (r) => {
-    setFinal(r); setCena(null); setAviso("");
+    setFinal({ ...r, novo: true }); setCena(null); setAviso("");
     const noNavegador = () => { guardar(r); setLocal(lerHistorico()); };
     if (!usuario) return noNavegador();
     try { setConta(await contas.treino(r)); }
@@ -60,7 +60,7 @@ export default function App() {
     {aviso && <p className="recado" role="status">{aviso}</p>}
     {!pronto ? <main className="espera" role="status">{erro ? <><p>{erro}</p><button className="principal" onClick={carregar}>Tentar de novo</button></> : <p>Arrumando as cadeiras…</p>}</main>
       : conta.contas && !usuario && !visita ? <Entrada visitantes={conta.visitantes} aoEntrar={entrar} aoVisitar={() => setVisita(true)} />
-      : final ? <Nota r={final} historico={historico} aoRepetir={() => { setFinal(null); setCena({ ...final.cena, chave: Date.now() }); }} aoVoltar={inicio} />
+      : final ? <Nota key={final.data} r={final} novo={final.novo} historico={historico} aoRepetir={() => { setFinal(null); setCena({ ...final.cena, chave: Date.now() }); }} aoVoltar={inicio} />
       : cena ? <Cena key={cena.chave} cena={cena} config={config} aoTerminar={terminar} aoSair={inicio} />
       : <Inicio config={config} historico={historico} usuario={usuario} aoComecar={(c) => setCena({ ...c, chave: Date.now() })} aoAbrir={setFinal} aoApagar={apagar}
           aoApagarConta={async (senha) => { setConta(await contas.apagarConta(senha)); setVisita(false); }} />}

@@ -123,7 +123,7 @@ export function useMicrofone({ idioma, ditar, aoTerminar, aoFalhar }) {
     }
     if (x.descartar) return fechar(x);
     const tipo = ["audio/webm;codecs=opus", "audio/ogg;codecs=opus", "audio/mp4"].find((t) => MediaRecorder.isTypeSupported(t));
-    x.rec = new MediaRecorder(x.fluxo, { ...(tipo && { mimeType: tipo }), audioBitsPerSecond: 32000 });
+    x.rec = new MediaRecorder(x.fluxo, { ...(tipo && { mimeType: tipo }), audioBitsPerSecond: maximo > 660 ? 20000 : 32000 });
     x.rec.ondataavailable = (e) => e.data.size && x.pedacos.push(e.data);
     x.rec.onstop = () => {
       fechar(x);

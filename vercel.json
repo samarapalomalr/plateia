@@ -3,7 +3,7 @@
   "framework": "vite",
   "functions": {
     "api/*.py": {
-      "maxDuration": 60,
+      "maxDuration": 120,
       "excludeFiles": "{node_modules,dist,src,testes,docs,voz,dados}/**"
     }
   }

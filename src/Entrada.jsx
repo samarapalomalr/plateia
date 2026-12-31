@@ -19,7 +19,7 @@ export default function Entrada({ visitantes, aoEntrar, aoVisitar }) {
 
   return <main className="entrada">
     <div className="abertura"><h1>Pegue uma cadeira e entre na conversa</h1>
-      <p>Treine rodas de conversa, apresentações e seminários por voz, em português, inglês ou espanhol, e receba uma nota.</p>
+      <p>Treine rodas de conversa, apresentações, seminários e a defesa do TCC por voz, em português, inglês ou espanhol, e receba uma nota.</p>
       <Planta formato="roda" elenco={[]} /></div>
     <section>
       <h2>{nova ? "Criar conta" : "Entrar"}</h2>

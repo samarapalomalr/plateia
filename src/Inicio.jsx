@@ -6,6 +6,7 @@ const DESCRICOES = {
   roda: "Três pessoas conversam entre si e com você. Treine entrar no assunto, ouvir e se posicionar.",
   apresentacao: "Você fala com tempo marcado, pode compartilhar seus slides e depois responde às perguntas do público.",
   seminario: "Apresentação acadêmica, com ou sem slides. Professora, colega e avaliador fazem perguntas.",
+  tcc: "Apresente o seu TCC a uma banca, responda às perguntas e ouça o resultado, com a nota de cada membro e a nota final de 0 a 10.",
   debate: "Você defende um lado. Alguém defende o outro, e uma mediadora organiza.",
   dupla: "Uma conversa a dois: conhecer alguém, combinar algo ou tratar de um assunto difícil.",
   livre: "Puxe qualquer conversa. As outras pessoas descobrem a situação pelo que você diz.",
@@ -38,13 +39,17 @@ export default function Inicio({ config, historico, usuario, aoApagarConta, aoCo
   const [quem, setQuem] = useState("eles");
   const [turnos, setTurnos] = useState(5);
   const [minutos, setMinutos] = useState(3);
+  const [material, setMaterial] = useState("");
+  const [defesa, setDefesa] = useState(10);
+  const [perguntas, setPerguntas] = useState(3);
   const f = config.formatos.find((x) => x.id === formato);
+  const tcc = formato === "tcc";
 
   const escolher = (x) => { setFormato(x.id); setProprio(false); setContexto(x.contextos[0] || ""); };
   const comecar = (e) => {
     e.preventDefault();
     aoComecar({ formato, idioma, contexto: contexto.trim(), longa: f.longa, nome: f.nome, comecaEu: f.longa || formato === "livre" || quem === "eu",
-      total: f.longa ? 4 : turnos, alvo: f.longa ? minutos * 60 : 0 });
+      total: tcc ? perguntas + 1 : f.longa ? 4 : turnos, alvo: tcc ? defesa * 60 : f.longa ? minutos * 60 : 0, ...(tcc && { material: material.trim() }) });
   };
 
   return <main className="inicio">
@@ -63,9 +68,16 @@ export default function Inicio({ config, historico, usuario, aoApagarConta, aoCo
         <textarea id="ctx" rows="3" maxLength="600" required={proprio} value={contexto} onChange={(e) => setContexto(e.target.value)}
           placeholder={formato === "livre" ? "Ex.: encontrei dois amigos de infância na rodoviária. Ou deixe em branco e só comece a falar." : "Ex.: reunião de condomínio sobre a reforma da piscina"} /></div>}
 
+      {tcc && <><div className="campo"><label htmlFor="titulo">Título do seu TCC</label>
+        <input id="titulo" required maxLength="300" value={contexto} onChange={(e) => setContexto(e.target.value)} placeholder="Ex.: Detecção de fissuras em prédios históricos com redes neurais" /></div>
+        <div className="campo"><label htmlFor="resumo">Resumo do trabalho (opcional)</label>
+          <textarea id="resumo" rows="5" maxLength="3000" value={material} onChange={(e) => setMaterial(e.target.value)} placeholder="Cole o resumo da monografia. Com ele, a banca faz perguntas mais específicas." /></div></>}
+
       <div className="linha">
         <Opcoes titulo="Idioma da conversa" nome="idioma" valor={idioma} lista={IDIOMAS} mudar={setIdioma} />
-        {f.longa ? <Opcoes titulo="Tempo da sua fala" nome="minutos" valor={minutos} lista={[[2, "2 min"], [3, "3 min"], [5, "5 min"]]} mudar={setMinutos} />
+        {tcc ? <><Opcoes titulo="Tempo da apresentação" nome="defesa" valor={defesa} lista={[[5, "5 min"], [10, "10 min"], [15, "15 min"], [20, "20 min"]]} mudar={setDefesa} />
+            <Opcoes titulo="Perguntas da banca" nome="perguntas" valor={perguntas} lista={[[3, "3"], [6, "6"]]} mudar={setPerguntas} /></>
+          : f.longa ? <Opcoes titulo="Tempo da sua fala" nome="minutos" valor={minutos} lista={[[2, "2 min"], [3, "3 min"], [5, "5 min"]]} mudar={setMinutos} />
           : <Opcoes titulo="Quantas vezes você fala" nome="turnos" valor={turnos} lista={[[3, "3"], [5, "5"], [8, "8"]]} mudar={setTurnos} />}
         {!f.longa && formato !== "livre" && <Opcoes titulo="Quem começa?" nome="quem" valor={quem} lista={[["eles", "Os outros"], ["eu", "Eu"]]} mudar={setQuem} />}
       </div>

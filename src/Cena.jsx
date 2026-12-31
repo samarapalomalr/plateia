@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "./api.js";
 import Planta, { CORES } from "./Planta.jsx";
-import { podeCompartilhar, useTela } from "./tela.js";
+import { podeCompartilhar, POR_PEDIDO, useTela } from "./tela.js";
 import { podeFalar, useFala, useMicrofone } from "./voz.js";
 
 const relogio = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
@@ -12,6 +12,8 @@ function Previa({ fluxo }) {
 
 export default function Cena({ cena, config, aoTerminar, aoSair }) {
   const elenco = config.elenco[cena.idioma][cena.formato];
+  const tcc = cena.formato === "tcc";
+  const publico = tcc ? "A banca" : "O público";
   const [hist, setHist] = useState([]);
   const [fase, setFase] = useState(cena.comecaEu ? "vez" : "pensando"); // pensando, ouvindo, vez, transcrevendo, revisar, avaliando
   const [erro, setErro] = useState(null); // { msg, repetir }
@@ -28,7 +30,7 @@ export default function Cena({ cena, config, aoTerminar, aoSair }) {
   const minhas = hist.filter((h) => h.quem === -1).length;
   const longa = cena.longa && minhas === 0;
   const porVoz = podeFalar(config.ia);
-  const pacote = (h, fixo = semIa) => ({ formato: cena.formato, idioma: cena.idioma, contexto: cena.contexto, alvo: cena.alvo, historico: h, sem_ia: fixo,
+  const pacote = (h, fixo = semIa) => ({ formato: cena.formato, idioma: cena.idioma, contexto: cena.contexto, material: cena.material, alvo: cena.alvo, historico: h, sem_ia: fixo,
     telas: telas.current.map(({ segundos, conteudo }) => ({ segundos, conteudo })) });
 
   const vezDeles = async (h, fixo) => {
@@ -47,8 +49,12 @@ export default function Cena({ cena, config, aoTerminar, aoSair }) {
   };
   // a leitura dos slides começa junto com a transcrição, para não somar espera
   const lerTelas = () => {
-    const quadros = tela.colher();
-    const pedido = config.ia && quadros.length ? api.telas(quadros.map((q) => ({ segundos: q.segundos, jpeg: q.img.split(",")[1] }))) : null;
+    const quadros = tela.colher(tcc ? 2 * POR_PEDIDO : POR_PEDIDO); // a defesa é mais longa e costuma ter mais slides
+    const partes = [];
+    for (let i = 0; i < quadros.length; i += POR_PEDIDO) partes.push(i);
+    const ler = (i) => api.telas(quadros.slice(i, i + POR_PEDIDO).map((q) => ({ segundos: q.segundos, jpeg: q.img.split(",")[1] })))
+      .then((r) => r.telas.map((t) => ({ ...t, indice: t.indice + i })));
+    const pedido = config.ia && quadros.length ? Promise.all(partes.map(ler)).then((r) => ({ telas: r.flat() })) : null;
     pedido?.catch(() => {});
     leitura.current = { quadros, pedido };
   };
@@ -103,8 +109,8 @@ export default function Cena({ cena, config, aoTerminar, aoSair }) {
 
   const minhaVez = fase === "vez" || fase === "ouvindo" || fase === "revisar";
   const estado = mic.gravando ? (longa ? "Sua apresentação está sendo gravada" : "Ouvindo você")
-    : { pensando: "Eles estão pensando…", olhando: "O público está olhando os seus slides…", ouvindo: fala.quem !== null ? `${elenco[fala.quem].nome} está falando` : "Preparando a voz…", transcrevendo: "Transcrevendo a sua fala…",
-      revisar: "Confira o texto antes de seguir", avaliando: "Preparando a sua nota…",
+    : { pensando: tcc ? "A banca prepara a próxima pergunta…" : "Eles estão pensando…", olhando: `${publico} está olhando os seus slides…`, ouvindo: fala.quem !== null ? `${elenco[fala.quem].nome} está falando` : "Preparando a voz…", transcrevendo: "Transcrevendo a sua fala…",
+      revisar: "Confira o texto antes de seguir", avaliando: tcc ? "A banca está deliberando…" : "Preparando a sua nota…",
       vez: longa ? `Você tem ${cena.alvo / 60} minutos` : !hist.length ? "Você começa. Diga o que quiser para abrir a conversa" : "Sua vez de falar" }[fase];
 
   return <main className="cena">
@@ -121,17 +127,17 @@ export default function Cena({ cena, config, aoTerminar, aoSair }) {
       {minhaVez && <div className="acoes">
         {porVoz && fase !== "revisar" && !escrever && (mic.gravando
           ? <button className="principal parar" onClick={mic.parar}>Terminei</button>
-          : <button className="principal" onClick={gravar}>{longa ? "Começar a apresentar" : fase === "ouvindo" ? "Interromper e falar" : "Falar"}</button>)}
+          : <button className="principal" onClick={gravar}>{longa ? tcc ? "Começar a defesa" : "Começar a apresentar" : fase === "ouvindo" ? "Interromper e falar" : "Falar"}</button>)}
         {(!porVoz || escrever || fase === "revisar") && <div className="campo">
           <label htmlFor="fala">{fase === "revisar" ? "O que você disse" : "Escreva a sua fala"}</label>
-          <textarea id="fala" rows={longa ? 9 : 4} maxLength="9000" value={texto} onChange={(e) => setTexto(e.target.value)} />
+          <textarea id="fala" rows={longa ? 9 : 4} maxLength="20000" value={texto} onChange={(e) => setTexto(e.target.value)} />
           <div className="botoes"><button className="principal" disabled={!texto.trim()} onClick={() => { fala.calar(); dizer(texto); }}>Dizer</button>
             {porVoz && <button onClick={() => { setTexto(""); setEscrever(false); medida.current = { segundos: 0, pausas: 0 }; setFase("vez"); }}>{fase === "revisar" ? "Gravar de novo" : "Voltar ao microfone"}</button>}</div></div>}
         {longa && fase === "vez" && podeCompartilhar && <div className="compartilhar">
           <div className="botoes"><button onClick={tela.iniciar}>{tela.fluxo ? "Trocar de tela" : "Compartilhar tela"}</button>
             {tela.fluxo && <button className="discreto" onClick={tela.parar}>Parar de compartilhar</button>}</div>
-          {!mic.gravando && <p className="aviso">{!tela.fluxo ? "Mostre seus slides ao público. Escolha só a janela ou a aba da apresentação."
-            : config.ia ? "O público vai ver esta tela. Uma imagem é guardada a cada troca de slide e enviada ao Google Gemini." : "Sem a IA, o público não consegue ler esta tela."}</p>}
+          {!mic.gravando && <p className="aviso">{!tela.fluxo ? `Mostre seus slides ${tcc ? "à banca" : "ao público"}. Escolha só a janela ou a aba da apresentação.`
+            : config.ia ? `${publico} vai ver esta tela. Uma imagem é guardada a cada troca de slide e enviada ao Google Gemini.` : `Sem a IA, ${publico.toLowerCase()} não consegue ler esta tela.`}</p>}
         </div>}
         {!mic.gravando && fase !== "revisar" && <div className="extras">
           {porVoz && !escrever && <button className="discreto" onClick={() => setEscrever(true)}>Escrever em vez de falar</button>}
@@ -139,12 +145,12 @@ export default function Cena({ cena, config, aoTerminar, aoSair }) {
         </div>}
       </div>}
       {!mic.gravando && <div className="botoes rodape">
-        {minhas > 0 && minhaVez && <button onClick={() => avaliar(hist)}>Encerrar e ver a nota</button>}
+        {minhas > 0 && minhaVez && <button onClick={() => (!tcc || minhas > 1 || confirm("Encerrar antes das perguntas? A nota vai considerar só a apresentação.")) && avaliar(hist)}>Encerrar e ver a nota</button>}
         <button className="discreto" onClick={() => confirm("Sair da cena? A conversa será perdida.") && aoSair()}>Sair</button></div>}
     </section>
 
-    <section className="falas"><div className="titulo"><h1>{cena.nome}</h1><p>{cena.contexto || "Conversa livre"}</p><p className="conta">{cena.longa && minhas === 0 ? "Depois da sua fala, vêm três perguntas" : `Suas falas: ${minhas} de ${cena.total}`}</p></div>
+    <section className="falas"><div className="titulo"><h1>{cena.nome}</h1><p>{cena.contexto || "Conversa livre"}</p><p className="conta">{cena.longa && minhas === 0 ? `Depois da sua fala, vêm ${cena.total - 1} perguntas` : `Suas falas: ${minhas} de ${cena.total}`}</p></div>
       <ol>{hist.map((h, i) => <li key={i} className={h.quem === -1 ? "eu" : ""} style={h.quem === -1 ? undefined : { "--cor": CORES[h.quem] }} lang={cena.idioma}>
-        <b>{h.quem === -1 ? "Você" : elenco[h.quem].nome}</b><p>{h.texto}</p></li>)}</ol><div ref={fim} /></section>
+        <b>{h.quem === -1 ? "Você" : elenco[h.quem].nome}{h.quem !== -1 && elenco[h.quem].cargo && <small>{elenco[h.quem].cargo}</small>}</b><p>{h.texto}</p></li>)}</ol><div ref={fim} /></section>
   </main>;
 }

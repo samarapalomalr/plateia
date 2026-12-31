@@ -3,6 +3,7 @@ import { tique } from "./tique.js";
 
 export const podeCompartilhar = typeof navigator !== "undefined" && !!navigator.mediaDevices?.getDisplayMedia;
 
+export const POR_PEDIDO = 10; // imagens enviadas por vez
 const MAX_QUADROS = 10, LARGURA = 1100, W = 192, H = 108;
 // trocar só o texto em um slide branco muda poucos pontos; o cursor do mouse muda menos ainda
 const TROCOU = 0.006, PAROU = 0.002;
@@ -91,11 +92,11 @@ export function useTela({ aoFalhar }) {
   }, []); // eslint-disable-line
 
   /** Encerra a captura e devolve os quadros. Quem só escreveu a fala manda a tela atual. */
-  const colher = useCallback(() => {
+  const colher = useCallback((maximo) => {
     const x = s.current;
     x.pararTique?.(); x.pararTique = null;
     if (!x.quadros.length && x.video?.videoWidth) guardar(0, miniatura());
-    return enxugar(x.quadros);
+    return enxugar(x.quadros, maximo);
   }, []); // eslint-disable-line
 
   return { fluxo, iniciar, parar, capturar, colher };
